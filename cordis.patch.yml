@@ -1,0 +1,34 @@
+# DeepSeek Harness bundle patch for NVIDIA App MCP.
+#
+# Adds two rows:
+#   1. an MCP client that connects to NVIDIA App's local Streamable HTTP server;
+#   2. an isolated skill provider that exposes the bundled `nvidia-app` skill.
+#
+# The `!!js` expressions run when the DSH profile is composed. The endpoint is
+# read from NVIDIA App's server.json at that moment (falling back to the
+# compiled default and always staying on loopback). Reload the plugin after
+# NVIDIA App restarts on a different port.
+- insert:
+    - id: nvidia-app-mcp-client
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: nvidia-app
+        transport: streamable-http
+        url: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-plugin-nvidia-app/lib/endpoint.cjs').resolveEndpointUrl()
+        startupTimeoutMs: 30000
+        # Keep DSH booting when NVIDIA App is not running; reconnect in the background.
+        failOnStartupError: false
+        toolCallTimeoutMs: 60000
+        reconnect:
+          enabled: true
+          initialDelayMs: 500
+          maxDelayMs: 30000
+          maxAttempts: 10
+
+    - id: nvidia-app-skill
+      name: '@deepseek-ai/dsh-skill-filesystem'
+      config:
+        providerName: nvidia-app-plugin
+        # This provider only serves the skill shipped inside this package.
+        includeDefaultRoots: false
+        bundledSkillDir: !!js process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-plugin-nvidia-app/package.json')), 'skills')

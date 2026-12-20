@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" width="36" height="36" role="img" aria-label="NVIDIA App MCP connection">
+  <g fill="none" stroke-width="3.2" stroke-linecap="round">
+    <rect x="17.5" y="4.5" width="11" height="18" rx="5.5" transform="rotate(-45 23 13.5)" stroke="#76B900"/>
+    <rect x="7.5" y="13.5" width="11" height="18" rx="5.5" transform="rotate(-45 13 22.5)" stroke="#64748B"/>
+  </g>
+</svg>

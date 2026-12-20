@@ -1,0 +1,53 @@
+{
+  "name": "dsh-plugin-nvidia-app",
+  "version": "1.0.0",
+  "description": "DeepSeek Harness plugin that connects to NVIDIA App's local MCP server and bundles a skill for drivers, games, laptop features, and In-Game Overlay.",
+  "license": "MIT",
+  "author": "kongbaiming",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "mcp",
+    "nvidia-app",
+    "nvidia"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kongbaiming/nvidia-app-mcp.git"
+  },
+  "homepage": "https://github.com/kongbaiming/nvidia-app-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/kongbaiming/nvidia-app-mcp/issues"
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4"
+  },
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./lib/endpoint.cjs": "./lib/endpoint.cjs"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "lib",
+    "skills",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "LICENSE",
+    "NOTICE.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.cjs",
+    "check": "node --test test/*.test.cjs && npm pack --dry-run"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
