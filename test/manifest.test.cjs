@@ -86,8 +86,9 @@ test('bundle patch inserts exactly the MCP client and the isolated skill provide
   assert.ok(!/https?:\/\//.test(patch), 'the endpoint must come from the discovery helper, not a hard-coded URL');
 });
 
-test('MCP client row keeps the namespace and reconnects without blocking DSH boot', () => {
-  assert.match(patch, /^\s+serverName:\s*nvidia-app\s*$/m);
+test('MCP client row uses the conflict-free nvidia-app-mcp namespace and reconnects without blocking DSH boot', () => {
+  assert.match(patch, /^\s+serverName:\s*nvidia-app-mcp\s*$/m);
+  assert.ok(!/^\s+serverName:\s*nvidia-app\s*$/m.test(patch), 'must not collide with a managed nvidia-app MCP entry');
   assert.match(patch, /^\s+transport:\s*streamable-http\s*$/m);
   assert.match(patch, /^\s+startupTimeoutMs:\s*30000\s*$/m);
   assert.match(patch, /^\s+failOnStartupError:\s*false\s*$/m);
@@ -142,7 +143,7 @@ test('locale metadata is substantial, namespaced, and has no machine-specific de
     assert.equal(typeof data.meta.description, 'string');
     assert.ok(data.meta.description.length >= 200, `${locale} description should explain capabilities and privacy`);
     assert.ok(data.meta.description.length <= 1000, `${locale} description should stay concise`);
-    assert.ok(data.meta.description.includes('mcp__nvidia-app__nvapp_'));
+    assert.ok(data.meta.description.includes('mcp__nvidia-app-mcp__nvapp_'));
     assert.ok(data.meta.description.includes('server.json'));
     assert.ok(data.meta.description.includes(keyword));
     assert.ok(!('detail' in data.meta));
@@ -179,7 +180,7 @@ test('bundled skill uses DSH tool names and no longer registers clients or conne
     const text = read(path.join('skills', 'nvidia-app', rel));
     assert.doesNotMatch(text, /(^|[^_])nvapp_/m, `${rel} contains an unprefixed NVIDIA tool name`);
     assert.ok(!text.includes('@local/nvidia-app-mcp'));
-    for (const match of text.matchAll(/mcp__nvidia-app__(nvapp_[a-z0-9_]+)/g)) {
+    for (const match of text.matchAll(/mcp__nvidia-app-mcp__(nvapp_[a-z0-9_]+)/g)) {
       prefixedNames.add(match[1]);
     }
     for (const match of text.matchAll(/\]\(([^)#]+\.md)(?:#[^)]*)?\)/g)) {
@@ -202,7 +203,7 @@ test('bundled skill uses DSH tool names and no longer registers clients or conne
     'nvapp_overlay_configure_filters',
     'nvapp_overlay_get_current_game_info',
   ]) {
-    assert.ok(prefixedNames.has(name), `bundled skill should reference mcp__nvidia-app__${name}`);
+    assert.ok(prefixedNames.has(name), `bundled skill should reference mcp__nvidia-app-mcp__${name}`);
   }
 
   const skill = read('skills/nvidia-app/SKILL.md');
@@ -221,7 +222,7 @@ test('bundled skill uses DSH tool names and no longer registers clients or conne
     assert.ok(!skill.includes(removed), `SKILL.md should not still say: ${removed}`);
   }
   assert.ok(skill.includes("never authorizes a direct HTTP"));
-  assert.ok(skill.includes('mcp__nvidia-app__nvapp_overlay_capture'));
+  assert.ok(skill.includes('mcp__nvidia-app-mcp__nvapp_overlay_capture'));
   assert.ok(skill.includes('toggle_desktop_capture'));
   assert.ok(skill.includes('Capture and privacy'));
 

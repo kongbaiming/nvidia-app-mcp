@@ -53,16 +53,16 @@ Resolve information in this order: explicit user instructions, fresh live MCP sc
 - Windows host with NVIDIA App installed (version 11.0.9.5xx or above) and its NvContainer-hosted MCP plugin running.
 - Standard NVIDIA App executable path: `%ProgramFiles%\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe`.
 - MCP server access is enabled when NVIDIA App exposes a master toggle.
-- NVIDIA In-Game Overlay is enabled, running, and ready before any `mcp__nvidia-app__nvapp_overlay_` call.
-- The DeepSeek Harness plugin connects over Streamable HTTP to NVIDIA App's loopback endpoint and has advertised the `mcp__nvidia-app__nvapp_*` tools in this session.
+- NVIDIA In-Game Overlay is enabled, running, and ready before any `mcp__nvidia-app-mcp__nvapp_overlay_` call.
+- The DeepSeek Harness plugin connects over Streamable HTTP to NVIDIA App's loopback endpoint and has advertised the `mcp__nvidia-app-mcp__nvapp_*` tools in this session.
 
 MCP server readiness and Overlay readiness are separate. A successful MCP connection does not establish that Overlay tools are ready.
 
 ## Instructions
 
-1. **Classify the request.** Route general NVIDIA App requests through live tool discovery. Route `mcp__nvidia-app__nvapp_overlay_` requests through the Overlay workflow. Read-only Overlay status can include fields for excluded features, but that does not authorize changing them.
-2. **Use the plugin's registered connection.** This DeepSeek Harness plugin already registers `nvidia-app` with the DSH MCP client. The connection is usable only when this session's live tool catalog advertises `mcp__nvidia-app__nvapp_*` tools; an open loopback port alone is not registration. Do not edit DSH or NVIDIA configuration, register another MCP server, or start a bridge yourself. If those tools are absent, tell the user the plugin connection is not ready and point them to [references/connection.md](references/connection.md); make no NVIDIA tool call until the tools appear in the catalog.
-3. **Stay within the advertised tool surface.** Use only the `mcp__nvidia-app__nvapp_*` tools present in the live catalog with the contracts below. This skill never authorizes a direct HTTP, raw JSON-RPC, or stdio bridge call. If a documented tool is missing, report it unavailable for the current NVIDIA App version, access level, or session instead of working around it.
+1. **Classify the request.** Route general NVIDIA App requests through live tool discovery. Route `mcp__nvidia-app-mcp__nvapp_overlay_` requests through the Overlay workflow. Read-only Overlay status can include fields for excluded features, but that does not authorize changing them.
+2. **Use the plugin's registered connection.** This DeepSeek Harness plugin already registers `nvidia-app-mcp` with the DSH MCP client. The connection is usable only when this session's live tool catalog advertises `mcp__nvidia-app-mcp__nvapp_*` tools; an open loopback port alone is not registration. Do not edit DSH or NVIDIA configuration, register another MCP server, or start a bridge yourself. If those tools are absent, tell the user the plugin connection is not ready and point them to [references/connection.md](references/connection.md); make no NVIDIA tool call until the tools appear in the catalog.
+3. **Stay within the advertised tool surface.** Use only the `mcp__nvidia-app-mcp__nvapp_*` tools present in the live catalog with the contracts below. This skill never authorizes a direct HTTP, raw JSON-RPC, or stdio bridge call. If a documented tool is missing, report it unavailable for the current NVIDIA App version, access level, or session instead of working around it.
 4. **Discover general tools.** For a non-Overlay request, inspect the tools and schemas advertised in this session's live catalog, then read [references/general-tools.md](references/general-tools.md) before selecting or calling one of its seven documented public tools. Select only an advertised tool whose description, schema, and annotations most narrowly match the user's in-scope intent, and follow any narrower live schema and annotations.
 5. **Resolve an Overlay target state.** For an explicit start, stop, enable, disable, show, or hide request, call the mapped mutation directly. For a true toggle with no target state, read status once and invert only the corresponding Boolean.
 6. **Validate the arguments.** For general tools, follow [references/general-tools.md](references/general-tools.md) and any narrower live schema. For Overlay tools, use exactly the mapped fields below. Never invent unsupported arguments.
@@ -77,8 +77,8 @@ This plugin registers the local NVIDIA App MCP server and bundles this skill, so
 http://127.0.0.1:13508/mcp
 ```
 
-- On load, the plugin reads NVIDIA App's `%LOCALAPPDATA%\NVIDIA Corporation\NvAppMcpServer\server.json` and uses its `http` value when it is a valid loopback `/mcp` URL, which covers NVIDIA App's fallback ports. Otherwise it uses the default above. DSH exposes the discovered tools as `mcp__nvidia-app__nvapp_*`.
-- If no `mcp__nvidia-app__nvapp_*` tools are advertised, the server is not connected in this session. Ask the user to confirm that NVIDIA App is running and MCP server access is enabled in NVIDIA App Settings, then reload the plugin (or start a new session) so DSH reconnects. If NVIDIA App restarted on another port, reloading the plugin picks up the new `server.json` endpoint.
+- On load, the plugin reads NVIDIA App's `%LOCALAPPDATA%\NVIDIA Corporation\NvAppMcpServer\server.json` and uses its `http` value when it is a valid loopback `/mcp` URL, which covers NVIDIA App's fallback ports. Otherwise it uses the default above. DSH exposes the discovered tools as `mcp__nvidia-app-mcp__nvapp_*`.
+- If no `mcp__nvidia-app-mcp__nvapp_*` tools are advertised, the server is not connected in this session. Ask the user to confirm that NVIDIA App is running and MCP server access is enabled in NVIDIA App Settings, then reload the plugin (or start a new session) so DSH reconnects. If NVIDIA App restarted on another port, reloading the plugin picks up the new `server.json` endpoint.
 - This plugin is HTTP-only. If NVIDIA App runs in pipe-only mode without an `http` endpoint, it cannot connect; the user may configure a stdio MCP client themselves with `%ProgramFiles%\NVIDIA Corporation\NVIDIA App\McpServer\NvAppMcpServer.exe`. Never start that bridge or edit DSH configuration from this skill.
 
 See [references/connection.md](references/connection.md) for endpoint fallback ports, readiness, protocol lifecycle, and troubleshooting.
@@ -95,22 +95,22 @@ Use only the tools in this table and the authorized arguments shown here:
 
 | User intent | Tool | Arguments |
 |---|---|---|
-| Read overall Overlay status | `mcp__nvidia-app__nvapp_overlay_get_status` | `{}` |
-| Start recording | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "toggle_recording", "enable": true }` |
-| Stop and save recording | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "toggle_recording", "enable": false }` |
-| Enable Instant Replay | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "toggle_instant_replay", "enable": true }` |
-| Disable Instant Replay | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "toggle_instant_replay", "enable": false }` |
-| Save Instant Replay | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "save_instant_replay" }` |
-| Enable Highlights | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "toggle_highlights", "enable": true }` |
-| Disable Highlights | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "toggle_highlights", "enable": false }` |
-| Capture a screenshot | `mcp__nvidia-app__nvapp_overlay_capture` | `{ "action": "capture_screenshot" }` |
-| Show Statistics Overlay | `mcp__nvidia-app__nvapp_overlay_configure_stats` | `{ "enable": true }` |
-| Hide Statistics Overlay | `mcp__nvidia-app__nvapp_overlay_configure_stats` | `{ "enable": false }` |
-| Enable RTX Dynamic Vibrance | `mcp__nvidia-app__nvapp_overlay_configure_filters` | `{ "filter": "rtx_dvc", "enable": true }` |
-| Disable RTX Dynamic Vibrance | `mcp__nvidia-app__nvapp_overlay_configure_filters` | `{ "filter": "rtx_dvc", "enable": false }` |
-| Get current game | `mcp__nvidia-app__nvapp_overlay_get_current_game_info` | `{}` |
+| Read overall Overlay status | `mcp__nvidia-app-mcp__nvapp_overlay_get_status` | `{}` |
+| Start recording | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "toggle_recording", "enable": true }` |
+| Stop and save recording | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "toggle_recording", "enable": false }` |
+| Enable Instant Replay | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "toggle_instant_replay", "enable": true }` |
+| Disable Instant Replay | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "toggle_instant_replay", "enable": false }` |
+| Save Instant Replay | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "save_instant_replay" }` |
+| Enable Highlights | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "toggle_highlights", "enable": true }` |
+| Disable Highlights | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "toggle_highlights", "enable": false }` |
+| Capture a screenshot | `mcp__nvidia-app-mcp__nvapp_overlay_capture` | `{ "action": "capture_screenshot" }` |
+| Show Statistics Overlay | `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats` | `{ "enable": true }` |
+| Hide Statistics Overlay | `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats` | `{ "enable": false }` |
+| Enable RTX Dynamic Vibrance | `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters` | `{ "filter": "rtx_dvc", "enable": true }` |
+| Disable RTX Dynamic Vibrance | `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters` | `{ "filter": "rtx_dvc", "enable": false }` |
+| Get current game | `mcp__nvidia-app-mcp__nvapp_overlay_get_current_game_info` | `{}` |
 
-Never invoke `toggle_desktop_capture`. For `mcp__nvidia-app__nvapp_overlay_configure_filters`, use only the `rtx_dvc` filter value.
+Never invoke `toggle_desktop_capture`. For `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters`, use only the `rtx_dvc` filter value.
 
 ## Capture and privacy
 
@@ -126,14 +126,14 @@ Treat every one of them as a privacy-affecting operation:
 
 ## Decision rules
 
-- If this session's live catalog has no `mcp__nvidia-app__nvapp_*` tools, do not attempt registration, edit configuration, or connect directly. Tell the user the plugin connection is not ready, point to [references/connection.md](references/connection.md), and make no NVIDIA tool call.
-- Use only advertised `mcp__nvidia-app__nvapp_*` tools and honor their live names, schemas, access tier, and Overlay restrictions. Never substitute raw HTTP, JSON-RPC, or stdio calls for the advertised surface.
-- For a true request to toggle recording, Instant Replay, Highlights, Statistics Overlay, or RTX Dynamic Vibrance, call `mcp__nvidia-app__nvapp_overlay_get_status` once and invert only `recordingActive`, `instantReplayEnabled`, `highlightsEnabled`, `statsOverlayEnabled`, or `rtxDvc`, respectively.
+- If this session's live catalog has no `mcp__nvidia-app-mcp__nvapp_*` tools, do not attempt registration, edit configuration, or connect directly. Tell the user the plugin connection is not ready, point to [references/connection.md](references/connection.md), and make no NVIDIA tool call.
+- Use only advertised `mcp__nvidia-app-mcp__nvapp_*` tools and honor their live names, schemas, access tier, and Overlay restrictions. Never substitute raw HTTP, JSON-RPC, or stdio calls for the advertised surface.
+- For a true request to toggle recording, Instant Replay, Highlights, Statistics Overlay, or RTX Dynamic Vibrance, call `mcp__nvidia-app-mcp__nvapp_overlay_get_status` once and invert only `recordingActive`, `instantReplayEnabled`, `highlightsEnabled`, `statsOverlayEnabled`, or `rtxDvc`, respectively.
 - If the required status field is absent, ask whether to enable or disable instead of guessing. Never convert an omitted field to `false`.
-- `mcp__nvidia-app__nvapp_overlay_capture` accepts one action, not an action list.
+- `mcp__nvidia-app-mcp__nvapp_overlay_capture` accepts one action, not an action list.
 - Do not add `enable` to `save_instant_replay` or `capture_screenshot`.
-- Do not omit `enable` from `toggle_recording`, `toggle_instant_replay`, `toggle_highlights`, or `mcp__nvidia-app__nvapp_overlay_configure_stats`.
-- Pass both `filter: "rtx_dvc"` and `enable` to `mcp__nvidia-app__nvapp_overlay_configure_filters`; never invent another filter value.
+- Do not omit `enable` from `toggle_recording`, `toggle_instant_replay`, `toggle_highlights`, or `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats`.
+- Pass both `filter: "rtx_dvc"` and `enable` to `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters`; never invent another filter value.
 - For a mixed request, execute independent supported operations in order and explain or skip unsupported operations; an unsupported sibling request must not block a fully specified supported action.
 - When an unsupported qualifier modifies an otherwise supported state-changing operation, explain the limitation and ask whether to proceed with that supported subset before making its mutation call.
 - `running: false` means no current game was identified. Do not invent `gameName` or `processId`. Report `fullscreen` only when it is returned.
@@ -156,13 +156,13 @@ Treat every one of them as a privacy-affecting operation:
 
 ### Get driver status
 
-For a request such as "Show my NVIDIA driver status," confirm that `mcp__nvidia-app__nvapp_client_get_driver_status` is present in this session's live tool catalog with an empty-object input schema. If no `mcp__nvidia-app__nvapp_*` tools are advertised, tell the user the plugin connection is not ready and point to [references/connection.md](references/connection.md); do not register anything or connect directly. If the catalog is connected but this tool is unavailable, explain that the installed NVIDIA App version or access level does not expose this workflow; do not substitute a similarly named tool without validating its live schema.
+For a request such as "Show my NVIDIA driver status," confirm that `mcp__nvidia-app-mcp__nvapp_client_get_driver_status` is present in this session's live tool catalog with an empty-object input schema. If no `mcp__nvidia-app-mcp__nvapp_*` tools are advertised, tell the user the plugin connection is not ready and point to [references/connection.md](references/connection.md); do not register anything or connect directly. If the catalog is connected but this tool is unavailable, explain that the installed NVIDIA App version or access level does not expose this workflow; do not substitute a similarly named tool without validating its live schema.
 
 Invoke:
 
 ```json
 {
-  "name": "mcp__nvidia-app__nvapp_client_get_driver_status",
+  "name": "mcp__nvidia-app-mcp__nvapp_client_get_driver_status",
   "arguments": {}
 }
 ```
@@ -181,28 +181,28 @@ This tool is read-only. Do not invoke a driver mutation; none is included in thi
 Call the mutation directly because the requested target state is already known:
 
 ```json
-{ "name": "mcp__nvidia-app__nvapp_overlay_capture", "arguments": { "action": "toggle_recording", "enable": true } }
+{ "name": "mcp__nvidia-app-mcp__nvapp_overlay_capture", "arguments": { "action": "toggle_recording", "enable": true } }
 ```
 
 Do not read status before the call or issue a verification read afterward. The explicit request is the authorization, so no extra confirmation prompt is needed, but this call starts screen capture and writes a file; report the returned message and see [Capture and privacy](#capture-and-privacy).
 
 ### Toggle Instant Replay without a target state
 
-First call `mcp__nvidia-app__nvapp_overlay_get_status` with `{}`. If `instantReplayEnabled` is present, call `mcp__nvidia-app__nvapp_overlay_capture` once with `enable` set to its opposite. If the field is absent, ask whether to enable or disable Instant Replay and make no mutation yet.
+First call `mcp__nvidia-app-mcp__nvapp_overlay_get_status` with `{}`. If `instantReplayEnabled` is present, call `mcp__nvidia-app-mcp__nvapp_overlay_capture` once with `enable` set to its opposite. If the field is absent, ask whether to enable or disable Instant Replay and make no mutation yet.
 
 ### Handle an unsupported screenshot qualifier
 
 For “Take a PNG screenshot in `D:\Shots`,” explain that the tool cannot select the format or destination. Ask whether to capture to the Overlay gallery. After confirmation, call:
 
 ```json
-{ "name": "mcp__nvidia-app__nvapp_overlay_capture", "arguments": { "action": "capture_screenshot" } }
+{ "name": "mcp__nvidia-app-mcp__nvapp_overlay_capture", "arguments": { "action": "capture_screenshot" } }
 ```
 
 ## Troubleshooting
 
 | Error or symptom | Likely cause | Response |
 |---|---|---|
-| No `mcp__nvidia-app__nvapp_*` tools in the session | NVIDIA App is not running or MCP server access is disabled; DSH has not reconnected yet; or another MCP entry already uses the server name `nvidia-app` | Ask the user to start NVIDIA App, enable MCP server access, check the plugin's status/conflicts in DSH Plugins, then reload the plugin. Do not edit configuration yourself. |
+| No `mcp__nvidia-app-mcp__nvapp_*` tools in the session | NVIDIA App is not running or MCP server access is disabled; DSH has not reconnected yet; or another MCP entry already uses the server name `nvidia-app-mcp` | Ask the user to start NVIDIA App, enable MCP server access, check the plugin's status/conflicts in DSH Plugins, then reload the plugin. Do not edit configuration yourself. |
 | `connection_failed`, `connect_failed`, or a transport error from the MCP client | The loopback endpoint is not serving HTTP, or NVIDIA App restarted on another port | Ask the user to confirm NVIDIA App is running with MCP server access enabled, then reload the plugin so it re-reads `server.json`. |
 | `service_disabled` | Persistent MCP server access is disabled | Ask the user to enable MCP server access in NVIDIA App Settings; do not repeatedly spawn bridges. |
 | `overlay_not_available` | MCP is connected but In-Game Overlay is not ready | Ask the user to enable or start In-Game Overlay, then retry only if requested. |

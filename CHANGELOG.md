@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-12-20
+
+### Fixed
+
+- Register the MCP client under the unique server name `nvidia-app-mcp` instead
+  of `nvidia-app`. DSH rejects duplicate `serverName` values across MCP
+  clients, so the plugin could fail to load when another managed MCP entry
+  already owned `nvidia-app`.
+- Updated the bundled skill, references, plugin metadata, tests, and README to
+  use the resulting `mcp__nvidia-app-mcp__nvapp_*` tool namespace.
+
 ## [1.0.0] - 2026-12-20
 
 ### Added

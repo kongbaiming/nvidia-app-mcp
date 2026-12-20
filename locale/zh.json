@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "NVIDIA App 工具",
-    "description": "将 DeepSeek Harness 连接到本机的 NVIDIA App MCP 服务器，新增以 mcp__nvidia-app__nvapp_* 命名的工具，并内置 nvidia-app 技能，用于查看驱动信息、管理游戏与优化预设、设置笔记本功能，以及控制游戏内覆盖层。插件读取 NVIDIA App 在本机生成的 server.json 以找到当前回环端口，读取失败时回退到 http://127.0.0.1:13508/mcp。它只向该本机端点发送请求，不上传数据；录制和截图只在你明确要求时执行，并会保存到你的 NVIDIA 图库。断线后会对当前解析出的端点进行有限次退避重试；如果 NVIDIA App 重启后换了端口，请重新加载插件。禁用插件后，相关工具和内置技能都会被移除。"
+    "description": "将 DeepSeek Harness 连接到本机的 NVIDIA App MCP 服务器，新增以 mcp__nvidia-app-mcp__nvapp_* 命名的工具，并内置 nvidia-app 技能，用于查看驱动信息、管理游戏与优化预设、设置笔记本功能，以及控制游戏内覆盖层。插件读取 NVIDIA App 在本机生成的 server.json 以找到当前回环端口，读取失败时回退到 http://127.0.0.1:13508/mcp。它只向该本机端点发送请求，不上传数据；录制和截图只在你明确要求时执行，并会保存到你的 NVIDIA 图库。断线后会对当前解析出的端点进行有限次退避重试；如果 NVIDIA App 重启后换了端口，请重新加载插件。禁用插件后，相关工具和内置技能都会被移除。"
   }
 }

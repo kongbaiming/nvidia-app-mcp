@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "NVIDIA App tools",
-    "description": "Connects DeepSeek Harness to the NVIDIA App MCP server on this PC, adding tools named mcp__nvidia-app__nvapp_* and a bundled nvidia-app skill for drivers, games, optimization presets, laptop features, and In-Game Overlay controls. The plugin reads NVIDIA App's local server.json to find the active loopback port, falling back to http://127.0.0.1:13508/mcp. It talks only to that local endpoint and uploads nothing; capture actions run only on your explicit request and save screenshots or recordings to your NVIDIA gallery. After a disconnect it retries the same resolved endpoint with bounded backoff; reload the plugin if NVIDIA App restarts on a different port. Disabling the plugin removes its tools and skill."
+    "description": "Connects DeepSeek Harness to the NVIDIA App MCP server on this PC, adding tools named mcp__nvidia-app-mcp__nvapp_* and a bundled nvidia-app skill for drivers, games, optimization presets, laptop features, and In-Game Overlay controls. The plugin reads NVIDIA App's local server.json to find the active loopback port, falling back to http://127.0.0.1:13508/mcp. It talks only to that local endpoint and uploads nothing; capture actions run only on your explicit request and save screenshots or recordings to your NVIDIA gallery. After a disconnect it retries the same resolved endpoint with bounded backoff; reload the plugin if NVIDIA App restarts on a different port. Disabling the plugin removes its tools and skill."
   }
 }

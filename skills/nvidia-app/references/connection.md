@@ -2,7 +2,7 @@
 
 ## How this plugin connects
 
-The `dsh-plugin-nvidia-app` bundle registers the NVIDIA App MCP server with DeepSeek Harness's MCP client under the server name `nvidia-app` and advertises its tools as `mcp__nvidia-app__nvapp_*`. It also bundles the `nvidia-app` skill you are reading. No manual registration is needed, and the agent must not edit DSH profile files, add another MCP server, or launch a bridge to "fix" a connection.
+The `dsh-plugin-nvidia-app` bundle registers the NVIDIA App MCP server with DeepSeek Harness's MCP client under the server name `nvidia-app-mcp` and advertises its tools as `mcp__nvidia-app-mcp__nvapp_*`. It also bundles the `nvidia-app` skill you are reading. No manual registration is needed, and the agent must not edit DSH profile files, add another MCP server, or launch a bridge to "fix" a connection.
 
 NVIDIA App speaks MCP over one of two transports:
 
@@ -97,7 +97,7 @@ The Overlay tools in this skill can return `overlay_not_available` even after th
 
 | Symptom | Likely cause | Response |
 |---|---|---|
-| No `mcp__nvidia-app__nvapp_*` tools appear | Plugin not loaded, NVIDIA App not running or MCP server access disabled, DSH has not reconnected yet, or a conflicting MCP entry already uses the name `nvidia-app` | Ask the user to confirm NVIDIA App is running and MCP server access is enabled in NVIDIA App Settings, check the plugin's status and MCP conflicts on the DSH Plugins page, then reload the plugin or start a new session. |
+| No `mcp__nvidia-app-mcp__nvapp_*` tools appear | Plugin not loaded, NVIDIA App not running or MCP server access disabled, DSH has not reconnected yet, or a conflicting MCP entry already uses the name `nvidia-app-mcp` | Ask the user to confirm NVIDIA App is running and MCP server access is enabled in NVIDIA App Settings, check the plugin's status and MCP conflicts on the DSH Plugins page, then reload the plugin or start a new session. |
 | Tools were present, then disappeared | NVIDIA App closed or restarted, possibly on a fallback port | Ask the user to start NVIDIA App, then reload the plugin so it re-reads `server.json`. |
 | Port `13508` refuses connection | HTTP used a fallback port, HTTP startup failed, or the server is disabled | Check NVIDIA App's current `server.json`; the plugin uses its active port on reload. Confirm MCP server access is enabled. |
 | Discovery file lacks `http` | HTTP failed and the server is in pipe-only mode | This plugin cannot connect; tell the user a manual stdio setup is required. Do not start the bridge yourself. |

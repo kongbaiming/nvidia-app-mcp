@@ -1,10 +1,10 @@
 # Overlay Status, Statistics, and Current Game
 
-Use this reference for `mcp__nvidia-app__nvapp_overlay_get_status`, `mcp__nvidia-app__nvapp_overlay_configure_stats`, `mcp__nvidia-app__nvapp_overlay_configure_filters`, and `mcp__nvidia-app__nvapp_overlay_get_current_game_info`.
+Use this reference for `mcp__nvidia-app-mcp__nvapp_overlay_get_status`, `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats`, `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters`, and `mcp__nvidia-app-mcp__nvapp_overlay_get_current_game_info`.
 
 ## Overall status
 
-Call `mcp__nvidia-app__nvapp_overlay_get_status` with `{}` when the user asks for Overlay status or when a true toggle requires the current state.
+Call `mcp__nvidia-app-mcp__nvapp_overlay_get_status` with `{}` when the user asks for Overlay status or when a true toggle requires the current state.
 
 [mcp-tool-contract.md](mcp-tool-contract.md) is the canonical source for the returned field set, its types and enums, the fields that are read-only within this skill, and the field-to-tool toggle mapping. Read the contract there instead of a second copy of the table.
 
@@ -15,7 +15,7 @@ This file covers only the operational routing:
 
 ## Statistics Overlay
 
-Use `mcp__nvidia-app__nvapp_overlay_configure_stats` with exactly one argument:
+Use `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats` with exactly one argument:
 
 ```json
 { "enable": true }
@@ -37,16 +37,16 @@ If the request also asks for an unsupported presentation change, explain the lim
 
 ## RTX Dynamic Vibrance
 
-Use `mcp__nvidia-app__nvapp_overlay_configure_filters` only for RTX Dynamic Vibrance. Explicit enable or disable requests go directly to the mutation tool. For a true toggle request, call status once, invert `rtxDvc` when present, and ask for the target state when it is absent. Do not issue a verification read.
+Use `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters` only for RTX Dynamic Vibrance. Explicit enable or disable requests go directly to the mutation tool. For a true toggle request, call status once, invert `rtxDvc` when present, and ask for the target state when it is absent. Do not issue a verification read.
 
 ## Current game
 
-Use `mcp__nvidia-app__nvapp_overlay_get_current_game_info` with no arguments. Treat this as a current runtime lookup, not a library, play-history, or game-settings query. Report only returned fields; when `running` is false, do not invent game identity.
+Use `mcp__nvidia-app-mcp__nvapp_overlay_get_current_game_info` with no arguments. Treat this as a current runtime lookup, not a library, play-history, or game-settings query. Report only returned fields; when `running` is false, do not invent game identity.
 
 ## Access and readiness
 
-- `mcp__nvidia-app__nvapp_overlay_get_status` and `mcp__nvidia-app__nvapp_overlay_get_current_game_info` require read-only access.
-- `mcp__nvidia-app__nvapp_overlay_configure_stats` and `mcp__nvidia-app__nvapp_overlay_configure_filters` require standard access or higher.
+- `mcp__nvidia-app-mcp__nvapp_overlay_get_status` and `mcp__nvidia-app-mcp__nvapp_overlay_get_current_game_info` require read-only access.
+- `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats` and `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters` require standard access or higher.
 - All three still require the In-Game Overlay-ready event.
 
 An MCP connection can succeed while these tools return `overlay_not_available`. Report that NVIDIA In-Game Overlay is not ready and do not claim that a read or mutation ran.

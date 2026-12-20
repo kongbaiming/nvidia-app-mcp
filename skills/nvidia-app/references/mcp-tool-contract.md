@@ -5,22 +5,22 @@
 This reference documents only the Overlay functionality authorized for the `nvidia-app` skill:
 
 ```text
-mcp__nvidia-app__nvapp_overlay_get_status
+mcp__nvidia-app-mcp__nvapp_overlay_get_status
 
-mcp__nvidia-app__nvapp_overlay_capture
+mcp__nvidia-app-mcp__nvapp_overlay_capture
   - toggle_recording
   - toggle_instant_replay
   - save_instant_replay
   - capture_screenshot
   - toggle_highlights
 
-mcp__nvidia-app__nvapp_overlay_configure_stats
-mcp__nvidia-app__nvapp_overlay_configure_filters
+mcp__nvidia-app-mcp__nvapp_overlay_configure_stats
+mcp__nvidia-app-mcp__nvapp_overlay_configure_filters
   - rtx_dvc
-mcp__nvidia-app__nvapp_overlay_get_current_game_info
+mcp__nvidia-app-mcp__nvapp_overlay_get_current_game_info
 ```
 
-The live `mcp__nvidia-app__nvapp_overlay_capture` schema advertises `toggle_highlights`, which is authorized by this skill workflow. `toggle_desktop_capture` is not advertised and remains prohibited. `mcp__nvidia-app__nvapp_overlay_configure_filters` supports only `rtx_dvc`; other filter values are not authorized. `mcp__nvidia-app__nvapp_overlay_get_status` may report state for excluded capabilities, but that read access does not extend the mutation scope.
+The live `mcp__nvidia-app-mcp__nvapp_overlay_capture` schema advertises `toggle_highlights`, which is authorized by this skill workflow. `toggle_desktop_capture` is not advertised and remains prohibited. `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters` supports only `rtx_dvc`; other filter values are not authorized. `mcp__nvidia-app-mcp__nvapp_overlay_get_status` may report state for excluded capabilities, but that read access does not extend the mutation scope.
 
 ## Access and readiness
 
@@ -28,11 +28,11 @@ The MCP server derives access tiers from each tool's schema:
 
 | Tool | Derived tier | Minimum role | Reason |
 |---|---|---|---|
-| `mcp__nvidia-app__nvapp_overlay_get_status` | Safe | `readonly` | `readOnlyHint: true` |
-| `mcp__nvidia-app__nvapp_overlay_get_current_game_info` | Safe | `readonly` | `readOnlyHint: true` |
-| `mcp__nvidia-app__nvapp_overlay_configure_stats` | Normal | `standard` | State-changing and non-destructive; use only for an explicit user-requested visibility state |
-| `mcp__nvidia-app__nvapp_overlay_configure_filters` | Normal | `standard` | State-changing and non-destructive; use only for an explicit user-requested RTX Dynamic Vibrance state |
-| `mcp__nvidia-app__nvapp_overlay_capture` | Normal | `standard` | State-changing and non-destructive; use only for an explicit user-requested authorized action |
+| `mcp__nvidia-app-mcp__nvapp_overlay_get_status` | Safe | `readonly` | `readOnlyHint: true` |
+| `mcp__nvidia-app-mcp__nvapp_overlay_get_current_game_info` | Safe | `readonly` | `readOnlyHint: true` |
+| `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats` | Normal | `standard` | State-changing and non-destructive; use only for an explicit user-requested visibility state |
+| `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters` | Normal | `standard` | State-changing and non-destructive; use only for an explicit user-requested RTX Dynamic Vibrance state |
+| `mcp__nvidia-app-mcp__nvapp_overlay_capture` | Normal | `standard` | State-changing and non-destructive; use only for an explicit user-requested authorized action |
 
 The global NVIDIA App MCP access-level ceiling can further hide or reject tools even when a client role would otherwise permit them.
 
@@ -51,7 +51,7 @@ If the dispatched Overlay call does not answer within the server deadline, it re
 
 Do not change the user's MCP access level or NVIDIA App configuration as an implicit recovery action.
 
-## `mcp__nvidia-app__nvapp_overlay_get_status`
+## `mcp__nvidia-app-mcp__nvapp_overlay_get_status`
 
 ### Input contract
 
@@ -107,13 +107,13 @@ Use this tool to answer status questions. For a true toggle request that omits t
 recordingActive       -> toggle_recording
 instantReplayEnabled  -> toggle_instant_replay
 highlightsEnabled     -> toggle_highlights
-statsOverlayEnabled   -> mcp__nvidia-app__nvapp_overlay_configure_stats
-rtxDvc                -> mcp__nvidia-app__nvapp_overlay_configure_filters
+statsOverlayEnabled   -> mcp__nvidia-app-mcp__nvapp_overlay_configure_stats
+rtxDvc                -> mcp__nvidia-app-mcp__nvapp_overlay_configure_filters
 ```
 
 If the necessary field is missing, ask for the target state. Do not call status before an explicit enable/disable request or after a mutation merely to verify it.
 
-## `mcp__nvidia-app__nvapp_overlay_capture`
+## `mcp__nvidia-app-mcp__nvapp_overlay_capture`
 
 ### Input contract
 
@@ -167,7 +167,7 @@ The tool returns a human-readable message for state-changing actions and does no
 
 Do not enable Instant Replay or Desktop Capture as an unrequested workaround.
 
-## `mcp__nvidia-app__nvapp_overlay_configure_stats`
+## `mcp__nvidia-app-mcp__nvapp_overlay_configure_stats`
 
 ### Input contract
 
@@ -190,7 +190,7 @@ It does not configure Overlay position, layout, opacity, font, displayed metrics
 
 Possible UI-handler errors are `invalid_params` and `overlay_command_failed`, in addition to server-level readiness and access errors.
 
-## `mcp__nvidia-app__nvapp_overlay_configure_filters`
+## `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters`
 
 ### Input contract
 
@@ -213,11 +213,11 @@ Possible UI-handler errors are `invalid_params` and `overlay_command_failed`, in
 
 Pass both fields. The tool enables or disables RTX Dynamic Vibrance and returns a human-readable message. It does not authorize RTX HDR, sharpening, Freestyle, or another filter value.
 
-For a true toggle request, read `rtxDvc` once from `mcp__nvidia-app__nvapp_overlay_get_status` and pass its opposite as `enable`. If `rtxDvc` is absent, ask for the target state instead of guessing. Do not issue a verification read.
+For a true toggle request, read `rtxDvc` once from `mcp__nvidia-app-mcp__nvapp_overlay_get_status` and pass its opposite as `enable`. If `rtxDvc` is absent, ask for the target state instead of guessing. Do not issue a verification read.
 
 Possible UI-handler errors are `invalid_params` and `overlay_command_failed`, in addition to server-level readiness and access errors.
 
-## `mcp__nvidia-app__nvapp_overlay_get_current_game_info`
+## `mcp__nvidia-app-mcp__nvapp_overlay_get_current_game_info`
 
 ### Input contract
 

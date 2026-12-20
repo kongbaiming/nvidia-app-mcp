@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-nvidia-app",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "DeepSeek Harness plugin that connects to NVIDIA App's local MCP server and bundles a skill for drivers, games, laptop features, and In-Game Overlay.",
   "license": "MIT",
   "author": "kongbaiming",

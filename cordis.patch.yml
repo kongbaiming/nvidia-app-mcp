@@ -12,7 +12,9 @@
     - id: nvidia-app-mcp-client
       name: '@deepseek-ai/dsh-mcp-client'
       config:
-        serverName: nvidia-app
+        # Unique across every MCP client in the profile; an existing managed
+        # entry commonly owns the plain `nvidia-app` name.
+        serverName: nvidia-app-mcp
         transport: streamable-http
         url: !!js process.getBuiltinModule('node:module').createRequire(baseUrl)('dsh-plugin-nvidia-app/lib/endpoint.cjs').resolveEndpointUrl()
         startupTimeoutMs: 30000

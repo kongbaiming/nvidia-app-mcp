@@ -13,7 +13,7 @@ The upstream copy was retrieved on 2026-12-20.
 Changes made for DeepSeek Harness:
 
 - Tool identifiers were namespaced to the DSH MCP tool names
-  `mcp__nvidia-app__nvapp_*` throughout the skill and its references.
+  `mcp__nvidia-app-mcp__nvapp_*` throughout the skill and its references.
 - `skills/nvidia-app/SKILL.md`: prerequisites, instructions, connection,
   decision rules, examples, troubleshooting, and references were revised for a
   plugin that registers the connection itself. The adapted skill forbids

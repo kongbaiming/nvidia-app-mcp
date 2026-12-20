@@ -1,6 +1,6 @@
 # Overlay Capture Workflows
 
-Use this reference for recording, Instant Replay, Highlights, and screenshot requests handled by `mcp__nvidia-app__nvapp_overlay_capture`.
+Use this reference for recording, Instant Replay, Highlights, and screenshot requests handled by `mcp__nvidia-app-mcp__nvapp_overlay_capture`.
 
 ## Authorized actions
 
@@ -19,8 +19,8 @@ Use no other capture actions through this skill. In particular, never invoke `to
 
 ## State and call-count rules
 
-- Explicit start, stop, enable, or disable requests go directly to `mcp__nvidia-app__nvapp_overlay_capture`; do not pre-read status.
-- For a true request to toggle recording, Instant Replay, or Highlights without a target state, call `mcp__nvidia-app__nvapp_overlay_get_status` once and invert `recordingActive`, `instantReplayEnabled`, or `highlightsEnabled`, respectively.
+- Explicit start, stop, enable, or disable requests go directly to `mcp__nvidia-app-mcp__nvapp_overlay_capture`; do not pre-read status.
+- For a true request to toggle recording, Instant Replay, or Highlights without a target state, call `mcp__nvidia-app-mcp__nvapp_overlay_get_status` once and invert `recordingActive`, `instantReplayEnabled`, or `highlightsEnabled`, respectively.
 - If the required field is absent, ask whether to enable or disable instead of guessing.
 - Each invocation accepts one action, not an action list.
 - Do not make a follow-up status call solely to verify a capture mutation.
@@ -69,6 +69,6 @@ Examples:
 
 ## Access and errors
 
-`mcp__nvidia-app__nvapp_overlay_capture` is a Normal-tier tool available at standard MCP access or higher. Make a call only for an explicit user-requested authorized action. Do not raise access, route through another application, or enable an excluded capability to work around a failure.
+`mcp__nvidia-app-mcp__nvapp_overlay_capture` is a Normal-tier tool available at standard MCP access or higher. Make a call only for an explicit user-requested authorized action. Do not raise access, route through another application, or enable an excluded capability to work around a failure.
 
 Report the returned human-readable message for capture outcomes. For readiness, access, validation, or execution failures, preserve any returned `overlay_not_available`, `overlay_timeout`, `access_level_restricted`, `invalid_params`, `unsupported_capture_action`, or `overlay_command_failed` code. Retry only when the result marks the error retriable and retrying remains within the request.

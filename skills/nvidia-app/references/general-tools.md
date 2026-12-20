@@ -4,7 +4,7 @@ Use this reference for the seven public NVIDIA App tools when the session's live
 
 ## Discovery workflow
 
-Inspect this session's live tool catalog before execution; DSH advertises the server's tools as `mcp__nvidia-app__nvapp_*`.
+Inspect this session's live tool catalog before execution; DSH advertises the server's tools as `mcp__nvidia-app-mcp__nvapp_*`.
 
 - Use only the seven tools documented below when they are advertised in the live catalog.
 - Follow these call contracts plus any narrower schema the live catalog returns.
@@ -15,24 +15,24 @@ Inspect this session's live tool catalog before execution; DSH advertises the se
 
 | Tool | What it does | Valid arguments |
 |---|---|---|
-| `mcp__nvidia-app__nvapp_client_get_applications` | Lists NVIDIA App-discovered games and applications with OPS details. Optional inputs filter results; returned `game` values identify applications for game-scoped tools. | `{}`, `{ "game": "<exact game>" }`, or `{ "game": "<exact game>", "preset": "<preset>" }` |
-| `mcp__nvidia-app__nvapp_client_launch_application` | Launches a game or application returned by `mcp__nvidia-app__nvapp_client_get_applications`. | `{ "game": "<exact game>" }` |
-| `mcp__nvidia-app__nvapp_client_get_driver_status` | Returns the installed driver, compatible recommendations, and previous-driver information. | `{}` |
-| `mcp__nvidia-app__nvapp_client_get_driver_release_notes` | Returns release highlights for the installed driver or a compatible recommended driver flavor. | `{ "driver": "<driver selector>" }` |
-| `mcp__nvidia-app__nvapp_client_set_game_optimization` | Applies a game optimization preset or restores defaults for a supported game. | `{ "game": "<exact game>", "preset": "<preset>" }` or `{ "game": "<exact game>", "preset": "<preset>", "powerSource": "<power source>" }` |
-| `mcp__nvidia-app__nvapp_client_get_laptop_features` | Returns Battery Boost and Whisper Mode settings globally or for a game. | `{}` or `{ "game": "<scope>" }` |
-| `mcp__nvidia-app__nvapp_client_set_laptop_feature` | Sets Battery Boost or Whisper Mode globally or for a game. | Exactly one legal feature shape listed below |
+| `mcp__nvidia-app-mcp__nvapp_client_get_applications` | Lists NVIDIA App-discovered games and applications with OPS details. Optional inputs filter results; returned `game` values identify applications for game-scoped tools. | `{}`, `{ "game": "<exact game>" }`, or `{ "game": "<exact game>", "preset": "<preset>" }` |
+| `mcp__nvidia-app-mcp__nvapp_client_launch_application` | Launches a game or application returned by `mcp__nvidia-app-mcp__nvapp_client_get_applications`. | `{ "game": "<exact game>" }` |
+| `mcp__nvidia-app-mcp__nvapp_client_get_driver_status` | Returns the installed driver, compatible recommendations, and previous-driver information. | `{}` |
+| `mcp__nvidia-app-mcp__nvapp_client_get_driver_release_notes` | Returns release highlights for the installed driver or a compatible recommended driver flavor. | `{ "driver": "<driver selector>" }` |
+| `mcp__nvidia-app-mcp__nvapp_client_set_game_optimization` | Applies a game optimization preset or restores defaults for a supported game. | `{ "game": "<exact game>", "preset": "<preset>" }` or `{ "game": "<exact game>", "preset": "<preset>", "powerSource": "<power source>" }` |
+| `mcp__nvidia-app-mcp__nvapp_client_get_laptop_features` | Returns Battery Boost and Whisper Mode settings globally or for a game. | `{}` or `{ "game": "<scope>" }` |
+| `mcp__nvidia-app-mcp__nvapp_client_set_laptop_feature` | Sets Battery Boost or Whisper Mode globally or for a game. | Exactly one legal feature shape listed below |
 
 Argument rules:
 
-- `mcp__nvidia-app__nvapp_client_get_applications` - both `game` and `preset` may be omitted. When `preset` is supplied, `game` must also be supplied. Valid presets are `Balanced`, `Performance`, `Recommended`, and `Quality`.
-- `mcp__nvidia-app__nvapp_client_get_driver_release_notes` - `driver`: `INSTALLED`, `GAME_READY`, `STUDIO`, `NVIDIA_RECOMMENDED`, `LEADING_EDGE`, or `CONSERVATIVE`.
-- `mcp__nvidia-app__nvapp_client_set_game_optimization` - `preset`: `Performance` favors frame rate, `Balanced` selects the optimization slider midpoint, `Recommended` uses NVIDIA's per-game recommendation, `Quality` favors image quality, and `Revert` restores defaults.
-- `mcp__nvidia-app__nvapp_client_set_game_optimization` - optional `powerSource`: `AC` or `Battery`. `AC` means the system is connected to external power, while `Battery` means the system is running on battery power. It defaults to `AC` when omitted.
-- `mcp__nvidia-app__nvapp_client_get_laptop_features` - `game`: omit it, or use `global` or `base`, for global scope. Any other value must be an exact application identifier.
-- `mcp__nvidia-app__nvapp_client_set_laptop_feature` - global Whisper Mode `fanVolume`: `Balanced`, `Quiet`, or `Quieter`.
+- `mcp__nvidia-app-mcp__nvapp_client_get_applications` - both `game` and `preset` may be omitted. When `preset` is supplied, `game` must also be supplied. Valid presets are `Balanced`, `Performance`, `Recommended`, and `Quality`.
+- `mcp__nvidia-app-mcp__nvapp_client_get_driver_release_notes` - `driver`: `INSTALLED`, `GAME_READY`, `STUDIO`, `NVIDIA_RECOMMENDED`, `LEADING_EDGE`, or `CONSERVATIVE`.
+- `mcp__nvidia-app-mcp__nvapp_client_set_game_optimization` - `preset`: `Performance` favors frame rate, `Balanced` selects the optimization slider midpoint, `Recommended` uses NVIDIA's per-game recommendation, `Quality` favors image quality, and `Revert` restores defaults.
+- `mcp__nvidia-app-mcp__nvapp_client_set_game_optimization` - optional `powerSource`: `AC` or `Battery`. `AC` means the system is connected to external power, while `Battery` means the system is running on battery power. It defaults to `AC` when omitted.
+- `mcp__nvidia-app-mcp__nvapp_client_get_laptop_features` - `game`: omit it, or use `global` or `base`, for global scope. Any other value must be an exact application identifier.
+- `mcp__nvidia-app-mcp__nvapp_client_set_laptop_feature` - global Whisper Mode `fanVolume`: `Balanced`, `Quiet`, or `Quieter`.
 
-Legal `mcp__nvidia-app__nvapp_client_set_laptop_feature` argument shapes:
+Legal `mcp__nvidia-app-mcp__nvapp_client_set_laptop_feature` argument shapes:
 
 ```json
 { "batteryBoost": { "enabled": true } }
@@ -47,9 +47,9 @@ For global laptop mutations, omit `game` or use `global` or `base`; do not send 
 
 ## Required prerequisite checks
 
-- Before `mcp__nvidia-app__nvapp_client_launch_application`, obtain the current eligible applications from a successful `mcp__nvidia-app__nvapp_client_get_applications` call. The launch `game` must exactly match one of its returned `game` values. Treat free-form text, including an `Other` response, only as a selection request; never pass it directly to the launch tool. If it does not match, do not call the launch tool; offer to rescan or report that the application is unavailable.
-- Use the exact `game` returned by `mcp__nvidia-app__nvapp_client_get_applications` for optimization and application-scoped laptop calls. Do not substitute a path, executable, command line, or guessed display name.
-- For "optimize all games/apps" requests, direct the user to use Optimize All from the NVIDIA App Graphics page instead of calling `mcp__nvidia-app__nvapp_client_set_game_optimization` repeatedly.
+- Before `mcp__nvidia-app-mcp__nvapp_client_launch_application`, obtain the current eligible applications from a successful `mcp__nvidia-app-mcp__nvapp_client_get_applications` call. The launch `game` must exactly match one of its returned `game` values. Treat free-form text, including an `Other` response, only as a selection request; never pass it directly to the launch tool. If it does not match, do not call the launch tool; offer to rescan or report that the application is unavailable.
+- Use the exact `game` returned by `mcp__nvidia-app-mcp__nvapp_client_get_applications` for optimization and application-scoped laptop calls. Do not substitute a path, executable, command line, or guessed display name.
+- For "optimize all games/apps" requests, direct the user to use Optimize All from the NVIDIA App Graphics page instead of calling `mcp__nvidia-app-mcp__nvapp_client_set_game_optimization` repeatedly.
 - Before optimization, require `opsSupported: true` and inspect the selected power profile's optional `unavailableReason`.
   - When omitted, require a non-`Revert` preset to appear in `availablePresets`.
   - When present, report the returned reason literally and do not call the setter. A desktop-resolution reason already contains the recommended resolution.
@@ -59,7 +59,7 @@ For global laptop mutations, omit `game` or use `global` or `base`; do not send 
 
 ## Overlay routing boundary
 
-When the selected tool has the `mcp__nvidia-app__nvapp_overlay_` prefix, return to the Overlay workflow in `SKILL.md` and read the applicable Overlay reference. The Overlay workflow authorizes `toggle_highlights`, but does not authorize `toggle_desktop_capture` or any `mcp__nvidia-app__nvapp_overlay_configure_filters` value other than `rtx_dvc`.
+When the selected tool has the `mcp__nvidia-app-mcp__nvapp_overlay_` prefix, return to the Overlay workflow in `SKILL.md` and read the applicable Overlay reference. The Overlay workflow authorizes `toggle_highlights`, but does not authorize `toggle_desktop_capture` or any `mcp__nvidia-app-mcp__nvapp_overlay_configure_filters` value other than `rtx_dvc`.
 
 ## Result handling
 

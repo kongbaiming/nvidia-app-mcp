@@ -8,7 +8,7 @@ This is an unofficial community plugin and is not affiliated with or endorsed by
 
 ## Features
 
-- **One-step MCP connection.** The bundle inserts a `@deepseek-ai/dsh-mcp-client` row named `nvidia-app`, so NVIDIA App's tools appear automatically as `mcp__nvidia-app__nvapp_*`.
+- **One-step MCP connection.** The bundle inserts a `@deepseek-ai/dsh-mcp-client` row using the unique server name `nvidia-app-mcp`, so NVIDIA App's tools appear automatically as `mcp__nvidia-app-mcp__nvapp_*` without colliding with a separately managed `nvidia-app` entry.
 - **Automatic loopback endpoint discovery.** NVIDIA App usually listens on `http://127.0.0.1:13508/mcp`, but it moves to a fallback port when that port is taken. The plugin reads the active `http` URL from `%LOCALAPPDATA%\NVIDIA Corporation\NvAppMcpServer\server.json` when the profile is composed, then falls back to the compiled default. Only plain HTTP on `127.0.0.1`, `localhost`, or `[::1]` with the `/mcp` path is accepted.
 - **Boots even when NVIDIA App is closed.** MCP startup failure is non-fatal; DSH starts normally and the client retries the same resolved endpoint in the background with exponential backoff (500 ms to 30 s, 10 attempts per outage, then it stops until the plugin is reloaded).
 - **Built-in guidance for the agent.** The bundled `nvidia-app` skill explains which tools to use, requires fresh status reads for true toggles, and keeps strict privacy and access controls around recording, screenshots, and other mutations.
@@ -42,6 +42,8 @@ After installation:
 
 To update later, reinstall from the repository's latest commit (or pin `github:kongbaiming/nvidia-app-mcp#<commit>` in the installer).
 
+Upgrading from 1.0.0: version 1.0.1 renamed the MCP server from `nvidia-app` to `nvidia-app-mcp`, and the tool prefix changed to `mcp__nvidia-app-mcp__`. Update or reinstall the bundle so DSH loads the new patch and skill.
+
 Local development install:
 
 ```powershell
@@ -55,8 +57,8 @@ npm test
 
 Ask in a new DSH session:
 
-- “Show my NVIDIA driver status.” → uses `mcp__nvidia-app__nvapp_client_get_driver_status`.
-- “Which games does NVIDIA App know about?” → uses `mcp__nvidia-app__nvapp_client_get_applications`.
+- “Show my NVIDIA driver status.” → uses `mcp__nvidia-app-mcp__nvapp_client_get_driver_status`.
+- “Which games does NVIDIA App know about?” → uses `mcp__nvidia-app-mcp__nvapp_client_get_applications`.
 - “Start recording my game.” → uses the Overlay capture workflow and writes a recording to your NVIDIA gallery.
 
 The exact tool list comes from the live NVIDIA App server; the installed app version and access level decide which tools are exposed.
@@ -67,12 +69,12 @@ The bundle patch (`cordis.patch.yml`) inserts two rows and nothing else:
 
 | Row id | Package | Purpose |
 | --- | --- | --- |
-| `nvidia-app-mcp-client` | `@deepseek-ai/dsh-mcp-client` | Streamable HTTP MCP connection with `serverName: nvidia-app`; resolves the URL at load time via `lib/endpoint.cjs`; 30 s startup timeout, 60 s tool-call timeout, `failOnStartupError: false`, background reconnects enabled. |
+| `nvidia-app-mcp-client` | `@deepseek-ai/dsh-mcp-client` | Streamable HTTP MCP connection with `serverName: nvidia-app-mcp`; resolves the URL at load time via `lib/endpoint.cjs`; 30 s startup timeout, 60 s tool-call timeout, `failOnStartupError: false`, background reconnects enabled. |
 | `nvidia-app-skill` | `@deepseek-ai/dsh-skill-filesystem` | Isolated skill provider (`providerName: nvidia-app-plugin`, `includeDefaultRoots: false`) pointing at this package's `skills/` directory. |
 
 ### Tools provided through NVIDIA App
 
-All names below are prefixed with `mcp__nvidia-app__` in DSH, for example `mcp__nvidia-app__nvapp_client_get_driver_status`.
+All names below are prefixed with `mcp__nvidia-app-mcp__` in DSH, for example `mcp__nvidia-app-mcp__nvapp_client_get_driver_status`.
 
 | Area | Tools |
 | --- | --- |
@@ -88,7 +90,7 @@ Overlay scope is deliberately narrow: `nvapp_overlay_capture` supports recording
 
 `skills/nvidia-app/` is adapted from NVIDIA's official `nvidia-app` skill v1.1.8 (CC BY 4.0). The adaptation:
 
-- namespaces every tool identifier as `mcp__nvidia-app__nvapp_*`;
+- namespaces every tool identifier as `mcp__nvidia-app-mcp__nvapp_*`;
 - replaces “register the MCP client yourself or connect directly” instructions with DSH plugin behavior — the agent must use only tools in the live catalog and must not edit DSH configuration, register another server, or launch the stdio bridge;
 - documents this plugin's endpoint discovery and troubleshooting instead of generic client setup;
 - keeps the upstream tool contracts, Overlay state rules, and capture privacy safeguards.
@@ -127,15 +129,15 @@ If NVIDIA App cannot register any HTTP port, it may run in pipe-only mode and om
 
 ## Disable or uninstall
 
-Disable or uninstall the bundle through DSH's plugin management. When the bundle is disabled, neither row is loaded: the `mcp__nvidia-app__nvapp_*` tools and the bundled `nvidia-app` skill are no longer offered to the agent. Nothing in NVIDIA App is changed. If you previously configured another MCP entry named `nvidia-app` (for example through an MCP manager), disable that entry to avoid a server-name conflict before enabling this plugin.
+Disable or uninstall the bundle through DSH's plugin management. When the bundle is disabled, neither row is loaded: the `mcp__nvidia-app-mcp__nvapp_*` tools and the bundled `nvidia-app` skill are no longer offered to the agent. Nothing in NVIDIA App is changed. The plugin uses the server name `nvidia-app-mcp`, so a separately managed MCP entry named `nvidia-app` can coexist. If another MCP client already uses `nvidia-app-mcp`, disable that entry before enabling this plugin.
 
 ## Troubleshooting
 
 | Symptom | What to check |
 | --- | --- |
-| No `mcp__nvidia-app__*` tools in a session | Is the plugin enabled and loaded? Is NVIDIA App running with MCP server access enabled? Open a new session or reload the plugin. |
+| No `mcp__nvidia-app-mcp__*` tools in a session | Is the plugin enabled and loaded? Is NVIDIA App running with MCP server access enabled? Open a new session or reload the plugin. |
 | Plugin will not activate because of row ids | This bundle uses row ids `nvidia-app-mcp-client` and `nvidia-app-skill`. If an old scaffold row or another bundle already declares those ids, remove the old entry. |
-| Another MCP server already uses `nvidia-app` | Two MCP clients cannot both use the same `serverName`. Disable the other `nvidia-app` server entry (for example a managed MCP entry) and reload. |
+| Another MCP server already uses `nvidia-app-mcp` | Two MCP clients cannot both use the same `serverName`. Disable the other `nvidia-app-mcp` server entry (for example a managed MCP entry) and reload. |
 | Tools worked, then disappeared | NVIDIA App may have closed or restarted, possibly on a fallback port. Start it, then reload the plugin so `server.json` is read again. |
 | `service_disabled` or Overlay not ready | Enable MCP server access (and In-Game Overlay for Overlay tools) in NVIDIA App Settings, then retry. |
 | DSH reports an incompatible plugin | Confirm your DSH version satisfies `engines.dsh` (`^0.3.0-rc.4`). Update DSH or the plugin. |
@@ -179,7 +181,7 @@ Plugin code outside `skills/nvidia-app/` is licensed under the [MIT License](LIC
 
 ### 功能特性
 
-- **一步接入 MCP。** 插件包插入一条 `@deepseek-ai/dsh-mcp-client` 配置（`serverName: nvidia-app`），NVIDIA App 的工具会自动以 `mcp__nvidia-app__nvapp_*` 的形式出现。
+- **一步接入 MCP。** 插件包插入一条 `@deepseek-ai/dsh-mcp-client` 配置（`serverName: nvidia-app-mcp`），NVIDIA App 的工具会自动以 `mcp__nvidia-app-mcp__nvapp_*` 的形式出现，不会与另外托管的 `nvidia-app` 条目冲突。
 - **自动发现本机回环端口。** NVIDIA App 默认监听 `http://127.0.0.1:13508/mcp`，端口被占用时会回退到其他端口。插件加载时读取 `%LOCALAPPDATA%\NVIDIA Corporation\NvAppMcpServer\server.json` 中的 `http` 字段获取当前地址，读不到时回退到默认值。只接受 `127.0.0.1`、`localhost` 或 `[::1]` 上路径为 `/mcp` 的明文 HTTP 地址。
 - **NVIDIA App 未启动也能正常启动 DSH。** MCP 启动失败不会阻止 DSH 启动；客户端会在后台对当前解析出的端点按指数退避重试（500 毫秒到 30 秒，每次中断最多 10 次，耗尽后停止重试，直到重新加载插件）。
 - **内置智能体使用规范。** `nvidia-app` 技能说明该用哪些工具、真正的“切换”请求如何先读取状态，并对录制、截图等隐私相关操作和权限限制设置严格边界。
@@ -213,6 +215,8 @@ github:kongbaiming/nvidia-app-mcp
 
 后续更新时，重新安装仓库的最新提交即可（也可以在安装规格中固定提交：`github:kongbaiming/nvidia-app-mcp#<commit>`）。
 
+从 1.0.0 升级：1.0.1 将 MCP 服务器名从 `nvidia-app` 改为 `nvidia-app-mcp`，工具前缀也随之变为 `mcp__nvidia-app-mcp__`。请更新或重新安装插件包，让 DSH 加载新的补丁和技能。
+
 本地开发安装：
 
 ```powershell
@@ -226,8 +230,8 @@ npm test
 
 在新的 DSH 会话中提问：
 
-- “看看我的 NVIDIA 显卡驱动状态。” → 使用 `mcp__nvidia-app__nvapp_client_get_driver_status`。
-- “NVIDIA App 里有哪些游戏和应用？” → 使用 `mcp__nvidia-app__nvapp_client_get_applications`。
+- “看看我的 NVIDIA 显卡驱动状态。” → 使用 `mcp__nvidia-app-mcp__nvapp_client_get_driver_status`。
+- “NVIDIA App 里有哪些游戏和应用？” → 使用 `mcp__nvidia-app-mcp__nvapp_client_get_applications`。
 - “开始录制我的游戏。” → 使用覆盖层录制流程，录像保存到 NVIDIA 图库。
 
 工具的确切列表以 NVIDIA App 实时提供为准；已安装的 NVIDIA App 版本和访问权限决定会暴露哪些工具。
@@ -238,12 +242,12 @@ npm test
 
 | 行 id | 使用的包 | 作用 |
 | --- | --- | --- |
-| `nvidia-app-mcp-client` | `@deepseek-ai/dsh-mcp-client` | 以 `serverName: nvidia-app` 建立 Streamable HTTP MCP 连接；加载时通过 `lib/endpoint.cjs` 解析地址；启动超时 30 秒，工具调用超时 60 秒，`failOnStartupError: false`，开启后台重连。 |
+| `nvidia-app-mcp-client` | `@deepseek-ai/dsh-mcp-client` | 以 `serverName: nvidia-app-mcp` 建立 Streamable HTTP MCP 连接；加载时通过 `lib/endpoint.cjs` 解析地址；启动超时 30 秒，工具调用超时 60 秒，`failOnStartupError: false`，开启后台重连。 |
 | `nvidia-app-skill` | `@deepseek-ai/dsh-skill-filesystem` | 隔离的技能提供器（`providerName: nvidia-app-plugin`、`includeDefaultRoots: false`），指向本包的 `skills/` 目录。 |
 
 #### 通过 NVIDIA App 提供的工具
 
-下表工具在 DSH 中的完整名称都带有 `mcp__nvidia-app__` 前缀，例如 `mcp__nvidia-app__nvapp_client_get_driver_status`。
+下表工具在 DSH 中的完整名称都带有 `mcp__nvidia-app-mcp__` 前缀，例如 `mcp__nvidia-app-mcp__nvapp_client_get_driver_status`。
 
 | 领域 | 工具 |
 | --- | --- |
@@ -259,7 +263,7 @@ npm test
 
 `skills/nvidia-app/` 改写自 NVIDIA 官方 `nvidia-app` 技能 v1.1.8（CC BY 4.0）。主要改动：
 
-- 所有工具名统一改为 DSH 实际暴露的 `mcp__nvidia-app__nvapp_*` 命名空间；
+- 所有工具名统一改为 DSH 实际暴露的 `mcp__nvidia-app-mcp__nvapp_*` 命名空间；
 - 删除“自行注册 MCP 客户端或直接连接”的指示，改为 DSH 插件规则：智能体只能使用实时工具目录中已公布的工具，不得自行编辑 DSH 配置、注册其他服务器或启动 stdio 桥接程序；
 - 连接参考改为说明本插件的端点发现、重连与排错，而不是通用的客户端配置教程；
 - 保留上游的工具契约、覆盖层状态规则和录制/截图的隐私保护要求。
@@ -298,15 +302,15 @@ node lib/endpoint.cjs
 
 ### 禁用或卸载
 
-通过 DSH 的插件管理禁用或卸载插件包。禁用后两行配置都不会加载：智能体不再获得 `mcp__nvidia-app__nvapp_*` 工具和内置的 `nvidia-app` 技能，也不会改动 NVIDIA App 自身的任何设置。如果你此前通过 MCP 管理器等方式另外配置过名为 `nvidia-app` 的 MCP 服务器，请先禁用该条目，避免服务器名称冲突。
+通过 DSH 的插件管理禁用或卸载插件包。禁用后两行配置都不会加载：智能体不再获得 `mcp__nvidia-app-mcp__nvapp_*` 工具和内置的 `nvidia-app` 技能，也不会改动 NVIDIA App 自身的任何设置。本插件使用服务器名 `nvidia-app-mcp`，因此可以与另行托管的 `nvidia-app` 条目共存；如果已有其他 MCP 客户端使用 `nvidia-app-mcp`，请先禁用那个条目。
 
 ### 常见问题
 
 | 现象 | 排查方向 |
 | --- | --- |
-| 会话中没有 `mcp__nvidia-app__*` 工具 | 插件是否已启用并成功加载？NVIDIA App 是否在运行且开启了 MCP 服务器访问？打开新会话或重新加载插件。 |
+| 会话中没有 `mcp__nvidia-app-mcp__*` 工具 | 插件是否已启用并成功加载？NVIDIA App 是否在运行且开启了 MCP 服务器访问？打开新会话或重新加载插件。 |
 | 因行 id 冲突而无法启用 | 本插件使用 `nvidia-app-mcp-client` 和 `nvidia-app-skill` 两个行 id。如果旧脚手架或其他插件包已声明同名 id，请移除旧条目。 |
-| 已有其他 MCP 服务器使用 `nvidia-app` | 两个 MCP 客户端不能共用同一个 `serverName`。请禁用另一个 `nvidia-app` 条目（例如由 MCP 管理器托管的条目）后重新加载。 |
+| 已有其他 MCP 服务器使用 `nvidia-app-mcp` | 两个 MCP 客户端不能共用同一个 `serverName`。请禁用另一个 `nvidia-app-mcp` 条目（例如由 MCP 管理器托管的条目）后重新加载。 |
 | 工具曾出现，后来消失 | NVIDIA App 可能已关闭或重启，且端口可能变化。启动 NVIDIA App 后重新加载插件，让它重新读取 `server.json`。 |
 | 返回 `service_disabled` 或覆盖层未就绪 | 在 NVIDIA App 设置中开启 MCP 服务器访问（覆盖层工具还需要开启游戏内覆盖层），然后重试。 |
 | DSH 提示插件版本不兼容 | 确认 DSH 版本满足 `engines.dsh`（`^0.3.0-rc.4`），升级 DSH 或插件。 |
